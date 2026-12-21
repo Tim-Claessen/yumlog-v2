@@ -388,6 +388,10 @@
     "category": "fresh produce"
   },
   {
+    "name": "jam mini roll",
+    "category": "snacks"
+  },
+  {
     "name": "kalamata olive",
     "category": "international food"
   },
@@ -492,6 +496,10 @@
     "category": "other pantry"
   },
   {
+    "name": "orange liqueur",
+    "category": "drinks"
+  },
+  {
     "name": "oregano",
     "category": "spices"
   },
@@ -554,6 +562,14 @@
   {
     "name": "rampe",
     "category": "international food"
+  },
+  {
+    "name": "raspberry",
+    "category": "fresh produce"
+  },
+  {
+    "name": "raspberry jelly crystals",
+    "category": "baking"
   },
   {
     "name": "red capsicum",
@@ -720,6 +736,14 @@
     "category": "fridge"
   },
   {
+    "name": "vanilla bean paste",
+    "category": "baking"
+  },
+  {
+    "name": "vanilla custard",
+    "category": "fridge"
+  },
+  {
     "name": "vanilla essence",
     "category": "baking"
   },
@@ -748,6 +772,10 @@
     "category": "fresh produce"
   },
   {
+    "name": "white peach",
+    "category": "fresh produce"
+  },
+  {
     "name": "white rice",
     "category": "other pantry"
   },
@@ -770,5 +798,9 @@
   {
     "name": "worcestershire sauce",
     "category": "other pantry"
+  },
+  {
+    "name": "yellow peach",
+    "category": "fresh produce"
   }
 ]

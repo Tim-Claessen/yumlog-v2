@@ -2496,6 +2496,102 @@
     "unit": "cup"
   },
   {
+    "id": 1925,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "raspberry jelly crystals",
+    "display_name": "raspberry jelly crystals",
+    "quantity": 85,
+    "unit": "g"
+  },
+  {
+    "id": 1926,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "water",
+    "display_name": "boiling water",
+    "quantity": 250,
+    "unit": "ml"
+  },
+  {
+    "id": 1927,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "water",
+    "display_name": "cold water",
+    "quantity": 250,
+    "unit": "ml"
+  },
+  {
+    "id": 1928,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "white peach",
+    "display_name": "white peaches, stoned, cut into thin wedges",
+    "quantity": 3,
+    "unit": "each"
+  },
+  {
+    "id": 1929,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "yellow peach",
+    "display_name": "yellow peaches, stoned, cut into thin wedges",
+    "quantity": 3,
+    "unit": "each"
+  },
+  {
+    "id": 1930,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "raspberry",
+    "display_name": "raspberries",
+    "quantity": 250,
+    "unit": "g"
+  },
+  {
+    "id": 1931,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "orange liqueur",
+    "display_name": "orange-flavoured liqueur or orange juice",
+    "quantity": 125,
+    "unit": "ml"
+  },
+  {
+    "id": 1932,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "vanilla bean paste",
+    "display_name": "vanilla bean paste",
+    "quantity": 1,
+    "unit": "tsp"
+  },
+  {
+    "id": 1933,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "caster sugar",
+    "display_name": "caster sugar",
+    "quantity": 75,
+    "unit": "g"
+  },
+  {
+    "id": 1934,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "cream",
+    "display_name": "thickened cream",
+    "quantity": 600,
+    "unit": "ml"
+  },
+  {
+    "id": 1935,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "vanilla custard",
+    "display_name": "vanilla custard",
+    "quantity": 375,
+    "unit": "g"
+  },
+  {
+    "id": 1936,
+    "recipe_slug": "peach-and-raspberry-trifle",
+    "ingredient": "jam mini roll",
+    "display_name": "Jam Mini Rolls, cut into 1cm-thick slices",
+    "quantity": 250,
+    "unit": "g"
+  },
+  {
     "id": 1638,
     "recipe_slug": "pinwheels",
     "ingredient": "cheese",
