@@ -1,10 +1,10 @@
 {
-  "exported_at": "2026-12-21T03:52:57.522Z",
+  "exported_at": "2026-12-24T09:27:02.019Z",
   "source": "https://wncacqqtrixnqlykchyy.supabase.co",
   "schema": "yumlog",
   "row_counts": {
-    "recipes": 55,
-    "ingredients": 201,
-    "recipe_ingredients": 528
+    "recipes": 61,
+    "ingredients": 217,
+    "recipe_ingredients": 568
   }
 }

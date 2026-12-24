@@ -52,6 +52,10 @@
     "category": "spices"
   },
   {
+    "name": "beef topside",
+    "category": "fridge"
+  },
+  {
     "name": "bengal curry paste",
     "category": "international food"
   },
@@ -188,6 +192,10 @@
     "category": "snacks"
   },
   {
+    "name": "chive",
+    "category": "fresh produce"
+  },
+  {
     "name": "chocolate chip",
     "category": "baking"
   },
@@ -216,6 +224,10 @@
     "category": "fresh produce"
   },
   {
+    "name": "cornflour",
+    "category": "baking"
+  },
+  {
     "name": "cranberry",
     "category": "baking"
   },
@@ -242,6 +254,10 @@
   {
     "name": "curry powder",
     "category": "spices"
+  },
+  {
+    "name": "dark chocolate",
+    "category": "baking"
   },
   {
     "name": "date",
@@ -364,6 +380,10 @@
     "category": "spices"
   },
   {
+    "name": "haloumi",
+    "category": "fridge"
+  },
+  {
     "name": "ham",
     "category": "fridge"
   },
@@ -432,6 +452,10 @@
     "category": "fresh produce"
   },
   {
+    "name": "linseed",
+    "category": "baking"
+  },
+  {
     "name": "liquid from chickpea can",
     "category": null
   },
@@ -462,6 +486,14 @@
   {
     "name": "milk chocolate",
     "category": "baking"
+  },
+  {
+    "name": "milk powder",
+    "category": "baking"
+  },
+  {
+    "name": "mixed fresh herb",
+    "category": "fresh produce"
   },
   {
     "name": "mozzarella",
@@ -504,6 +536,10 @@
     "category": "spices"
   },
   {
+    "name": "oyster sauce",
+    "category": "international food"
+  },
+  {
     "name": "paprika",
     "category": "spices"
   },
@@ -536,8 +572,16 @@
     "category": "tinned"
   },
   {
+    "name": "plant-based burger patty",
+    "category": "fridge"
+  },
+  {
     "name": "plant-based mince",
     "category": "freezer"
+  },
+  {
+    "name": "plant-based sausage",
+    "category": "fridge"
   },
   {
     "name": "pork shoulder",
@@ -648,6 +692,10 @@
     "category": "international food"
   },
   {
+    "name": "shaoxing wine",
+    "category": "international food"
+  },
+  {
     "name": "shredded coconut",
     "category": "baking"
   },
@@ -662,6 +710,14 @@
   {
     "name": "smoked paprika",
     "category": "spices"
+  },
+  {
+    "name": "snack size cherry ripe",
+    "category": "snacks"
+  },
+  {
+    "name": "snack size kitkat",
+    "category": "snacks"
   },
   {
     "name": "sour cream",
@@ -768,12 +824,20 @@
     "category": "drinks"
   },
   {
+    "name": "white miso paste",
+    "category": "international food"
+  },
+  {
     "name": "white onion",
     "category": "fresh produce"
   },
   {
     "name": "white peach",
     "category": "fresh produce"
+  },
+  {
+    "name": "white pepper",
+    "category": "spices"
   },
   {
     "name": "white rice",
