@@ -55,6 +55,7 @@ const checks = [
   ['recipe_ingredients.display_name', () => checkReadable('recipe_ingredients', 'display_name')],
   ['shopping_list.updated_at', () => checkDeniedToAnon('shopping_list', 'updated_at')],
   ['is_member()', () => checkRpc('is_member', {})],
+  ['is_homebox()', () => checkRpc('is_homebox', {})],
   ['touch_recipes_for_ingredient()', () => checkRpc('touch_recipes_for_ingredient', { p_ingredient: '__schema_check__' })],
   ['merge_ingredients()', () => checkRpc('merge_ingredients', { p_source: '__a__', p_target: '__b__' })],
 ];

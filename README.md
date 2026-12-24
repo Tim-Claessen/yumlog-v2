@@ -83,7 +83,8 @@ src/lib/            Supabase client, auth, shopping list, ingredient logic
 src/layouts/        Shared shell, fonts, wordmark, navigation
 src/styles/         Tailwind + Hearth colour tokens (global.css @theme)
 docs/               Brand and design reference (brand-hearth.md)
-scripts/            Schema health check, data export
+scripts/            Schema health check, data export, Homebox's shopping list and recipe scripts
+db/                 SQL for Homebox's restricted database access
 backups/            Committed JSON export of the recipe data (see backups/README.md)
 public/             Static assets (favicon, etc.)
 ```
@@ -92,14 +93,16 @@ Detailed architecture, schema, UI patterns, and conventions live in [AGENTS.md](
 
 ## Database
 
-Yumlog's tables live in the **`yumlog` schema of wrapt's Supabase project** (not in `public`, which is wrapt's). The SQL that built the schema was a one-off and isn't in the working tree; it's in git history at commit `85d1965` (`db/001`–`004`). Editing is gated on the `yumlog.members` allowlist, because wrapt's project has public sign-ups. Details in [AGENTS.md → Database schema](AGENTS.md#database-schema).
+Yumlog's tables live in the **`yumlog` schema of wrapt's Supabase project** (not in `public`, which is wrapt's). The SQL that built the schema was a one-off and isn't in the working tree; it's in git history at commit `85d1965` (`db/001`–`004`). `db/005`, Homebox's restricted access, is kept in the tree. Editing is gated on the `yumlog.members` allowlist, because wrapt's project has public sign-ups. Details in [AGENTS.md → Database schema](AGENTS.md#database-schema).
 
-Both Node scripts read the Supabase vars from `.env`, so they need Node's `--env-file` flag:
+The health check and export scripts read the Supabase vars from `.env`, so they need Node's `--env-file` flag:
 
 ```bash
 node --env-file=.env scripts/check-supabase-schema.mjs   # anon can read recipes; shopping list + RPCs locked down
 node --env-file=.env scripts/export-data.mjs             # refresh backups/*.json
 ```
+
+`scripts/add-to-shopping-list.mjs` and `scripts/save-recipe.mjs` write to the live database and only work on Homebox: see "Homebox's account" in [AGENTS.md](AGENTS.md).
 
 ## Backups
 

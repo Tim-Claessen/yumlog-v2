@@ -1,6 +1,6 @@
 # Yumlog — Project Context
 
-A personal cookbook for two users (Tim + Zoe). Public read-only; only members of the allowlist (`yumlog.members`) can edit. Today that's Tim only — Zoe has no account yet (see **Adding Zoe**).
+A personal cookbook for two users (Tim + Zoe). Public read-only; only members of the allowlist (`yumlog.members`) can edit. Today that's Tim. Separately, Homebox sessions have a restricted, non-member account (see **Homebox's account**) — Zoe has no account yet (see **Adding Zoe**).
 
 ---
 
@@ -60,6 +60,25 @@ Zoe has no account in wrapt's project yet. To add her:
 
 Side effect to tell her: she'd also be able to sign in on wrapt's login page, but gets nowhere there without a Spotify-allowlisted connection.
 
+### Homebox's account
+
+Homebox has its own restricted Auth user, so sessions there can write to yumlog without Tim pasting SQL. It is deliberately **not** in `yumlog.members`: `yumlog.is_homebox()` recognises its user id, and the `homebox_*` policies allow only this:
+
+| Table | Homebox can | It can't |
+|---|---|---|
+| `shopping_list` | read, add, update | delete |
+| `recipes` | add, update | delete |
+| `recipe_ingredients` | add, delete (an edit replaces the lines) | update |
+| `ingredients` | add | update, delete (so no rename or merge) |
+
+A refused update or delete returns 0 rows, not an error. Don't widen this or add it to `members` without asking Tim.
+
+- **Login:** `YUMLOG_BOT_EMAIL` / `YUMLOG_BOT_PASSWORD` in the gitignored `.env` of the **main checkout** (`~/.repos/yumlog-v2/.env`, not in worktrees). Never print the password, and never add these two to Cloudflare.
+- **Shopping list:** when Tim asks for items on the list, use `scripts/add-to-shopping-list.mjs`.
+- **Recipes:** `scripts/save-recipe.mjs` creates, shows and edits them. An edit overwrites, so the script first saves the old version to `~/.local/share/yumlog-recipe-backups/`. Don't edit recipes around it.
+- Both have usage notes at the top and a `--dry-run`. Reuse existing `ingredients` names where one fits.
+- **Turn it off:** in wrapt's SQL editor, `create or replace function yumlog.is_homebox() returns boolean language sql stable set search_path = '' as $$ select false $$;` To turn it back on, re-run `db/005_yumlog_homebox_access.sql`.
+
 ### Astro client-script gotcha
 
 **Never combine `define:vars` with `import` statements** in `<script>` tags — Astro inlines those as classic scripts and imports fail silently (`Cannot use import statement outside a module`). Pass data via URL params, `data-*` attributes, or a `<script type="application/json">` block instead.
@@ -70,7 +89,7 @@ Side effect to tell her: she'd also be able to sign in on wrapt's login page, bu
 
 All of yumlog's tables live in the **`yumlog` schema** of wrapt's Supabase project — never in `public`, which is wrapt's. The client reaches them because `src/lib/supabase.ts` is created with `db: { schema: YUMLOG_DB_SCHEMA }` (hard-coded `'yumlog'` in `src/lib/db-schema.ts`), and because `yumlog` is listed in Supabase → **Data API → Exposed schemas** (with `public` kept first, so wrapt's default is unchanged). Raw REST calls (`worker.ts`, `functions/`) send `Accept-Profile: yumlog` / `Content-Profile: yumlog` themselves.
 
-The SQL that built it was run once, by hand, in wrapt's SQL editor, and is no longer in the working tree. It lives in git history at commit `85d1965` (`db/`, four numbered, idempotent files, each ending in a verification query) — e.g. `git show 85d1965:db/002_yumlog_security.sql`. The live database is the source of truth; the notes below describe it.
+The SQL that built it was run once, by hand, in wrapt's SQL editor, and is no longer in the working tree. It lives in git history at commit `85d1965` (`db/`, four numbered, idempotent files, each ending in a verification query) — e.g. `git show 85d1965:db/002_yumlog_security.sql`. The live database is the source of truth; the notes below describe it. The one file kept in the tree is `db/005_yumlog_homebox_access.sql` (run 2026-12-24): `is_homebox()`, the `homebox_*` policies and the current `request_site_rebuild()`, which replaces the one in 003.
 
 | File (in `85d1965`) | What |
 |---|---|
@@ -141,12 +160,13 @@ Indexes on the three FK columns (`recipe_ingredients.recipe_slug`, `recipe_ingre
 **Functions** (all `set search_path = ''`, every name schema-qualified):
 
 - `yumlog.is_member()` — `true` if `auth.uid()` is in `members`. SECURITY DEFINER (so it can read `members`), read-only, about the caller only.
+- `yumlog.is_homebox()` — `true` for Homebox's Auth user only (see **Homebox's account**).
 - `yumlog.touch_recipes_for_ingredient(text)` and `yumlog.merge_ingredients(text, text)` — the registry RPCs (called by name from `src/lib/ingredient-registry.ts`; `db.schema` routes them). **SECURITY INVOKER** with a member guard (`not a yumlog member`, SQLSTATE 42501). They were DEFINER in the old project; members already pass RLS on everything they touch, so definer rights bought nothing but risk.
 - `yumlog.shopping_list_set_updated_at()` and `yumlog.request_site_rebuild()` — trigger-only; nobody has EXECUTE.
 
 ### Row-level security
 
-The model: **anon reads public data; members do everything; nobody else gets anything.** Grants are explicit (the `yumlog` schema has no default ACLs, so nothing is granted by accident) and RLS decides rows.
+The model: **anon reads public data; members do everything; Homebox's account gets a limited set of writes; nobody else gets anything.** Grants are explicit (the `yumlog` schema has no default ACLs, so nothing is granted by accident) and RLS decides rows.
 
 | Object | anon | authenticated | service_role |
 |---|---|---|---|
@@ -154,10 +174,10 @@ The model: **anon reads public data; members do everything; nobody else gets any
 | `recipes`, `ingredients`, `recipe_ingredients` | SELECT | SELECT, INSERT, UPDATE, DELETE | none |
 | `shopping_list` | none | SELECT, INSERT, UPDATE, DELETE | none |
 | `members` | none | none | none |
-| `is_member()`, the two RPCs | none | EXECUTE | none |
+| `is_member()`, `is_homebox()`, the two RPCs | none | EXECUTE | none |
 
-- **Policies** — `recipes`, `ingredients`, `recipe_ingredients`: one public SELECT policy (`anon, authenticated`, `using (true)`) plus per-command INSERT/UPDATE/DELETE policies for `authenticated` gated on `(select yumlog.is_member())`. `shopping_list`: one `FOR ALL` policy, members only. `members`: RLS on, no policies.
-- **Authenticated ≠ Tim/Zoe.** Wrapt has public sign-ups, so every write policy and both RPCs check the allowlist. A signed-up stranger can read the public tables, sees **0** shopping-list rows, and gets RLS errors on writes and "not a yumlog member" from the RPCs.
+- **Policies** — `recipes`, `ingredients`, `recipe_ingredients`: one public SELECT policy (`anon, authenticated`, `using (true)`) plus per-command INSERT/UPDATE/DELETE policies for `authenticated` gated on `(select yumlog.is_member())`. `shopping_list`: one `FOR ALL` policy, members only. On top of these, the `homebox_*` policies apply to Homebox's account alone. `members`: RLS on, no policies.
+- **Authenticated ≠ Tim/Zoe.** Wrapt has public sign-ups, so every write policy checks the allowlist (or, for `homebox_*`, one fixed user id) and both RPCs check the allowlist. A signed-up stranger can read the public tables, sees **0** shopping-list rows, and gets RLS errors on writes and "not a yumlog member" from the RPCs.
 - **service_role has no grants — not even schema USAGE.** Wrapt's `/ask` feature runs model-generated SQL as service_role; BYPASSRLS skips policies, not privileges, so it gets *permission denied for schema yumlog*. Don't "fix" that by following Supabase's docs recipe of granting service_role — it's deliberate.
 - **Anon can run SQL through wrapt's `public.run_ask_sql`** (EXECUTE is granted to PUBLIC on the wrapt side — a pre-existing wrapt issue). It's read-only, but it can read anything anon can, including the catalogues: `pg_get_functiondef`, `pg_get_triggerdef`. So **no secrets in any function or trigger source** — hence the Vault-based webhook (see **Deployment**).
 - Proven at migration time by an RLS test script (anon, a fabricated stranger, service_role, Tim — 42 pass); it's in git history at `85d1965` (`docs/archive/2026-09-supabase-to-wrapt/stage3/rls_tests.sql`).
@@ -168,7 +188,7 @@ The model: **anon reads public data; members do everything; nobody else gets any
 - **Canonical ingredients** live in `ingredients` (one row per normalised name). `recipe_ingredients.ingredient` and `shopping_list.ingredient` are FKs to `ingredients.name` (`on update cascade`, `on delete restrict` — cannot delete a canonical name still referenced by a recipe or shopping row).
 - **`ingredients` has no unit column** — units live on `recipe_ingredients` and `shopping_list`; conversion happens in app code at shopping-list roll-up time (`src/lib/units.ts`), not on the registry row.
 - On recipe save or manual shopping-list add, **upsert** new names into `ingredients` before inserting child rows. Brand-new names require a shopping **category** (modal prompt); existing names keep their stored category silently.
-- **Editing rights come from `yumlog.members`**, not from Supabase Auth settings — wrapt's project has public sign-ups on (see **Authentication**).
+- **Editing rights come from `yumlog.members`** (plus the `homebox_*` policies for Homebox's account), not from Supabase Auth settings — wrapt's project has public sign-ups on (see **Authentication**).
 - **The schema name is hard-coded** (`src/lib/db-schema.ts`), not an env var: it's part of the data model, and another build-vs-runtime variable is exactly the mismatch **Environment variables** warns about. `scripts/*.mjs` repeat the value (Node can't import the `.ts` file).
 
 ---
@@ -523,7 +543,7 @@ How it works (`003_yumlog_rebuild_webhook.sql`, see **Database schema**):
 - A **statement-level** trigger `yumlog_rebuild_site` (AFTER INSERT/UPDATE/DELETE on `yumlog.recipes`) calls `yumlog.request_site_rebuild()`, which POSTs to the Cloudflare deploy hook with **pg_net**. Statement-level: a merge that touches 10 recipes sends one POST, not 10.
 - The hook URL is a **Vault secret** named `yumlog_deploy_hook` (wrapt dashboard → **Integrations → Vault**). It never appears in SQL — function and trigger source is readable through wrapt's `run_ask_sql` (see **Row-level security**), and the SQL editor keeps history. Create and edit it in the Vault UI only.
 - **A rebuild problem never breaks a save.** No pg_net, no Vault secret, or a non-member API caller → the function does nothing; any other failure is a `WARNING` and the recipe write still commits. So "webhook off" (data loads, preview set-up, rollback) is simply "no secret".
-- **Only members trigger rebuilds.** A statement trigger fires even when RLS filters an UPDATE down to 0 rows, so the function checks `is_member()` for API callers. SQL-editor / dashboard edits (no JWT claims) always rebuild.
+- **Only members and Homebox's account trigger rebuilds.** A statement trigger fires even when RLS filters an UPDATE down to 0 rows, so the function checks `is_member()` and `is_homebox()` for API callers. SQL-editor / dashboard edits (no JWT claims) always rebuild.
 - pg_net sends **after commit**: a rolled-back transaction (dry run, RLS tests) sends nothing. Responses sit in `net._http_response` for ~6 h if you need to debug one.
 
 **Cloudflare deploy hook** — Worker → **Settings** → **Build** → **Deploy hooks** (Cloudflare moves this around; look under Build/Deployments settings). Create a hook on the production branch (`main`), copy the URL into the Vault secret. Treat it like a password. To rotate: create a new hook, edit the Vault secret, delete the old hook.
@@ -659,8 +679,13 @@ The import endpoint does **not** run under Astro's dev server — `npm run dev` 
     recipe-normaliser.ts ← Workers AI prompt + response validation (normaliseRecipe)
     recipe-categories.ts ← fetch existing recipes.category values for the LLM prompt
 /backups/                ← committed JSON export of recipe data (see backups/README.md)
+/db/
+  005_yumlog_homebox_access.sql ← Homebox's policies; re-run in wrapt's SQL editor to restore them
 /scripts/
   check-supabase-schema.mjs    ← anon-key health check: public tables readable, shopping_list + RPCs locked down
+  add-to-shopping-list.mjs     ← add shopping list items (see Homebox's account)
+  save-recipe.mjs              ← create or edit a recipe (see Homebox's account)
+  lib/homebox-client.mjs       ← sign-in and REST helper for those two
   export-data.mjs              ← dump recipes/ingredients/recipe_ingredients to backups/
 /public/                 ← static assets (favicon, etc.)
 /src/
